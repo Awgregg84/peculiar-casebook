@@ -1,10 +1,14 @@
 # The Peculiar Casebook
 
-A family mystery adventure for iPad. This source contains personalized detective names. Keep the repository private and protect access to any live deployment. Player saves and drawings stay on each device.
+A family mystery adventure for iPad. The public edition includes the detectives’ first names. The source and design notes live on the main branch. Player saves and drawings stay on each device.
 
-**[Set up hosting and install on both iPads](docs/IPAD_SETUP.md)**
+**[Enable GitHub Pages and install on both iPads](docs/IPAD_SETUP.md)**
 
-## Version 0.6.1 · Family installation
+## GitHub Pages edition
+
+The game-only build is on the `gh-pages` branch. It uses a project-relative manifest, icons, offline cache, and installation QR code. No server or player account is required. Hosting must be enabled in [Pages settings](https://github.com/Awgregg84/peculiar-casebook/settings/pages). See [the setup guide](docs/IPAD_SETUP.md) for publishing updates and keeping editor access separate from public play.
+
+## Optional family-code edition
 
 This edition includes the 0.6.0 adventure, a server-side family code, an installation QR code and a download check in settings. The source tag `v0.6.0` records the game before hosting support was added. The new version keeps its save keys.
 
@@ -48,7 +52,16 @@ npm ci
 npm run dev
 ```
 
-## Verify a release
+## Test the GitHub Pages build
+
+```sh
+npm run build:pages
+npm run test:pages
+```
+
+The test runs under the same project subdirectory as GitHub Pages. It checks that the download works offline and leaves a simulated neighboring game cache alone. Use `CHROMIUM_PATH` for a compatible local browser or install the Playwright browser using `npx playwright install chromium`.
+
+## Verify the separate Worker build
 
 ```sh
 npm run check:release
@@ -57,7 +70,7 @@ npm run test:install
 
 The first command runs the access-control and QR tests, builds the game, checks the manifest and offline asset list, and performs a Wrangler dry run. The second uses a temporary local code and local HTTPS to test sign-in and offline play in Chromium. It needs OpenSSL and Chromium. Set `CHROMIUM_PATH` to a compatible browser or run `npx playwright install chromium`. Test screenshots and reports are ignored by Git.
 
-`npm run build` and `npm run preview` are for local game development. They omit the Worker gate. For protected hosting, follow [the one-time Cloudflare instructions](docs/IPAD_SETUP.md). The repository includes the Worker configuration and build command. Production deployment starts when the hosting account is connected. A missing secret blocks game downloads.
+`npm run build` and `npm run preview` are for local game development. They omit the Worker gate. For protected hosting, follow [the optional Cloudflare instructions](docs/PRIVATE_WORKER.md). The repository includes the Worker configuration and build command. Production deployment starts when the hosting account is connected. A missing secret blocks game downloads.
 
 ## Original inspiration
 

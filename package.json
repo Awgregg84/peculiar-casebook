@@ -14,7 +14,10 @@
     "check:release": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "test:install": "node tests/installation.mjs",
-    "verify:deploy": "npm run test:release && npm run build && node scripts/check-release.mjs"
+    "verify:deploy": "npm run test:release && npm run build && node scripts/check-release.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "test:pages": "node tests/github-pages.mjs",
+    "publish:pages": "npm run build:pages && npm run test:pages && node scripts/publish-pages.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

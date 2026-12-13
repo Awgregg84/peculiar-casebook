@@ -35,7 +35,7 @@ export default function OfflineSetup(){
  return <>
   {!installed&&<ol className="install-steps">
    <li>In Safari tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Keep <strong>Open as Web App</strong> on if shown.</li>
-   <li>Launch Casebook from its new icon on Wi-Fi. Enter the family code again if asked.</li>
+   <li>Launch Casebook from its new icon on Wi-Fi.{import.meta.env.MODE!=='pages'&&' Enter the family code again if asked.'}</li>
    <li>Open these settings from the Home Screen app to check its own download.</li>
   </ol>}
   <div className="offline-status" role="status" data-state={state}>

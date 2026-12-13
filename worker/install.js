@@ -1,8 +1,8 @@
 // Generate the QR matrix locally. Only the site's home address is encoded.
 import QR from 'qrcode/lib/core/qrcode.js';
 
-export function installGuide(origin) {
-  const home = new URL('/',origin).href;
+export function installGuide(origin, {pages=false}={}) {
+  const home = new URL(pages ? './' : '/',origin).href;
   const matrix = QR.create(home,{ errorCorrectionLevel: 'M' }).modules;
   const edge = matrix.size + 8;
   let ink = '';
@@ -34,13 +34,13 @@ a:focus-visible{outline:3px solid #b35e26;outline-offset:3px}p{font-size:15px;ma
 </style></head><body><main>
 <header><small>THE PECULIAR CASEBOOK</small><h1>Give the game a spot on your iPad</h1></header>
 <section>
-<figure><svg viewBox="0 0 ${edge} ${edge}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code for the game" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#0a202b" d="${ink}"/></svg><figcaption>Scan with each iPad’s Camera. The family code stays separate.</figcaption></figure>
+<figure><svg viewBox="0 0 ${edge} ${edge}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code for the game" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#0a202b" d="${ink}"/></svg><figcaption>Scan with each iPad’s Camera.${pages?' Open the link in Safari.':' The family code stays separate.'}</figcaption></figure>
 <div><ol>
-<li>Open the game in <strong>Safari</strong> on Wi-Fi and enter your family code.</li>
+<li>Open the game in <strong>Safari</strong> on Wi-Fi${pages?'':' and enter your family code'}.</li>
 <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Keep <strong>Open as Web App</strong> on if shown. Tap <strong>Add</strong>.</li>
-<li>Open the new <strong>Casebook</strong> icon. Enter the code again if asked. Choose a detective.</li>
+<li>Open the new <strong>Casebook</strong> icon.${pages?'':' Enter the code again if asked.'} Choose a detective.</li>
 <li>Open settings in the top right. Wait for <strong>Ready for offline play</strong> before disconnecting.</li>
-</ol><a href="/">Open the game on this iPad</a><p>Progress and drawings stay on each iPad.</p></div>
+</ol><a href="${pages?'../':'/'}">Open the game on this iPad</a><p>Progress and drawings stay on each iPad.</p></div>
 </section></main></body></html>`,{
     headers:{
       'content-type':'text/html; charset=utf-8',

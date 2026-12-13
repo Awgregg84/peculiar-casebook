@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, relative, join } from 'node:path';
 import { createHash } from 'node:crypto';
 const root = resolve(import.meta.dirname, '..');
-const dist = join(root, 'dist');
+const dist = join(root, process.argv.includes('--pages')?'pages':'dist');
 const paths = [];
 async function scan(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

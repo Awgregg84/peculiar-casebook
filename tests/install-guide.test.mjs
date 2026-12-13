@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jsQR from 'jsqr';
 import worker from '../worker/index.js';
+import {installGuide} from '../worker/install.js';
 
 test('The public installation card scans to the game root only, with no family data', async()=>{
   const secret=crypto.randomUUID();
@@ -14,6 +15,19 @@ test('The public installation card scans to the game root only, with no family d
     assert.equal(html.includes(secret),false);
     assert.doesNotMatch(html,/\b(Declan|Cora)\b|<script|<img|<iframe/i);
     assert.match(html,/href="\/"/);
+    assert.equal(decode(html),origin+'/');
+  }
+});
+
+test('The public install guide scans to the correct project folder without a password',async()=>{
+  const url='https://awgregg84.github.io/peculiar-casebook/';
+  const html=await installGuide(url,{pages:true}).text();
+  assert.doesNotMatch(html,/family code|Enter the code|password/i);
+  assert.match(html,/href="\.\.\/"/);
+  assert.equal(decode(html),url);
+});
+
+function decode(html){
     const size=Number(html.match(/viewBox="0 0 (\d+) /)[1]);
     const width=8*size;
     const pixels=new Uint8ClampedArray(4*width**2).fill(255);
@@ -23,6 +37,5 @@ test('The public installation card scans to the game root only, with no family d
         pixels.fill(0,k,k+3);
       }
     }
-    assert.equal(jsQR(pixels,width,width)?.data,origin+'/');
-  }
-});
+    return jsQR(pixels,width,width)?.data;
+}

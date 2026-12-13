@@ -1,40 +1,34 @@
-# Put The Peculiar Casebook on both iPads
+# Install The Peculiar Casebook with GitHub Pages
 
-The game is designed to run at one stable HTTPS address. The repository stores the game code. Cloudflare Workers serves the game and checks a family code before it sends any game files. The children do not need accounts.
+The public edition works like Declan Craft. It opens in Safari and installs as a web app on each iPad. There is no family code, Cloudflare setup or login for players. Only a user or integration with repository write access can update this copy of the game.
 
-## One-time setup for a parent
+## Switch on hosting once
 
-1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/). In **Workers & Pages** choose **Create application** and import an existing GitHub repository for a **Worker**.
-2. Connect **Awgregg84/peculiar-casebook**. If GitHub asks what Cloudflare can read, select only this repository. Use the existing repository and its **main** branch.
-3. Review the settings below, then deploy. Wrangler runs the checks and builds the game automatically. A fresh deployment stays locked until the secret is present. A setup page with HTTP 503 is expected at this point.
-4. In the Worker's **Settings → Variables and Secrets**, add a **Secret** named `FAMILY_CODE`. Use a new random password from your password manager, ideally 20 or more letters and digits. It must be 16–128 characters. Save and deploy the change. Keep it out of GitHub, build variables, chat and URLs.
-5. Use the Worker's own HTTPS address. Open it in a fresh private window and check that the sign-in page appears. Follow **Install on an iPad** to show the QR code. It contains only the game's home address.
+1. Open [the repository’s Pages settings](https://github.com/Awgregg84/peculiar-casebook/settings/pages) as the owner.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select **gh-pages** and **/ (root)**, then **Save**. Keep HTTPS enabled. This branch contains the game, icons and QR guide. The source and development notes stay on **main**.
+4. Wait for GitHub to report a successful deployment. The [game](https://awgregg84.github.io/peculiar-casebook/) and [QR guide](https://awgregg84.github.io/peculiar-casebook/install/) work once Pages is live.
 
-| Cloudflare setting | Value |
-| --- | --- |
-| Worker name | `peculiar-casebook` |
-| Production branch | `main` |
-| Root directory | Repository root |
-| Install dependencies | Cloudflare’s default npm installation with dev dependencies |
-| Node version | 24, as specified in `.nvmrc` |
-| Build command | Leave empty. If a command is required, use `npm run test:release` |
-| Deploy command | `npx wrangler deploy` |
-| Automatic production builds | Enabled for pushes to `main` |
-| Non-production branch builds | Off |
+A private repository needs a GitHub plan that supports Pages for private repositories. GitHub Free supports Pages from a public repository. Changing this repository’s visibility to public also exposes the source, history and design notes. If you want to keep those files private, a separate public repository with only the built game is an option.
 
-Use the Worker entry point in `wrangler.jsonc`. A site serving the bare `dist` folder would bypass the family code. Keep GitHub Pages disabled. The gate runs before **every** game asset, including JavaScript and offline files. The public installation page is at `/install`. It can show a QR code on a laptop or a second device.
+## Install on each iPad
 
-## On each iPad
+1. Open the QR guide on another screen and scan it using the iPad Camera, or open the game address directly in Safari on Wi-Fi.
+2. Tap **Share → Add to Home Screen**. Keep **Open as Web App** on if shown and tap **Add**.
+3. Launch **Casebook** from the new icon on Wi-Fi. Choose the detective for this iPad.
+4. Tap the settings icon in the top right. Wait for **Ready for offline play**. Try closing and reopening the game with Wi-Fi off, then turn it back on for updates.
 
-1. Connect to Wi-Fi. Scan the QR code with Camera and open the game in Safari. Enter the family code yourself.
-2. Tap **Share → Add to Home Screen**. Turn on **Open as Web App** if shown and tap **Add**.
-3. Launch **Casebook** from the Home Screen while online. Enter the code again if asked. Choose the correct detective on each iPad.
-4. Open **Installation and settings** in the top right. Wait for **Ready for offline play**. Switch Wi-Fi off, close the app and test reopening it. Turn Wi-Fi back on for future updates.
+The two detectives are built into the game. Saves and drawings stay in local storage on each device. A previous preview or a different hostname has separate storage. Keep the same address and Home Screen icon. Clearing website data can erase local saves.
 
-If Screen Time restricts sites, allow the exact game address. Local saves and drawings belong to that iPad and installation. Keep the same host and Home Screen icon. Changing domains or clearing website data can separate the game from earlier saves. Progress from a temporary preview has its own storage.
+## Updates
 
-## Future releases
+The Pages branch is independent of the source branch. After testing changes on main, a maintainer can run the following from the source checkout with Node 24 and Chromium available.
 
-When connected, Cloudflare Workers Builds deploys changes pushed to `main` after the checks pass. Each iPad checks for updates when it opens the game online. Close and reopen the app if a previous version is still on screen. A failed download keeps the previous complete cache. The game uses the existing per-detective save keys.
+```sh
+npm ci
+npm run publish:pages
+```
 
-To change the code, replace the `FAMILY_CODE` secret and redeploy. Use `/unlock` to reauthorize a device for new downloads. An existing offline copy can still be played. Clearing website data also deletes local saves and drawings. The device cookie lasts up to a year and may be removed sooner by the browser.
+The publish command builds the public edition, checks it under the project path, and pushes a fast-forward update to the dedicated branch. GitHub Pages publishes from that branch automatically when enabled. A push to main alone does not update the live game. Keep repository write access limited to the owner. Public visitors can play or copy downloaded files. They cannot change the hosted game.
+
+For a separate version with password-protected downloads, see [the optional Worker configuration](PRIVATE_WORKER.md).
