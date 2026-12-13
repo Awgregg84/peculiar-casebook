@@ -1,0 +1,33 @@
+.glider-lab .post-start,.sky-post button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  font:700 15px 'DM Sans',sans-serif;min-height:46px;padding:8px 15px;
+  background:linear-gradient(#e5fcf7,#96e2d6);color:#123244;border:1px solid #dcfff7;
+  border-radius:18px;box-shadow:0 4px 0 #367276,0 6px 18px #08233460;
+}
+.glider-lab .post-start{position:absolute;z-index:2;right:12px;top:11px}
+.glider-lab .post-start svg{transform:rotate(-12deg);width:22px;height:22px}
+.glider-lab .post-start:active,.sky-post button:active{transform:translateY(2px)}
+.sky-post{height:100%;display:flex;flex-direction:column;gap:12px;padding:16px 20px;color:#fde8c1;background:linear-gradient(165deg,#342652,#132b4c)}
+.sky-post>header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sky-post h2,.post-arrival h3{font:400 clamp(21px,3.8vw,35px)/1.2 Georgia,serif}
+.sky-post>header button{background:#233753;color:#ffedc5;border-color:#928086;box-shadow:none}
+.post-score{display:flex;align-items:center;gap:9px}
+.post-score span{border:1px solid #ddbb9066;display:grid;place-items:center;width:39px;height:39px;color:#edce9d;border-radius:50%}
+.post-score span.sent{color:#143949;background:#a7f2d1;border-color:#d8ffef}
+.sky-post .post-scene{position:relative;flex:1;isolation:isolate;border-radius:21px;overflow:hidden;border:1px solid #fce6b253}
+.sky-post canvas{touch-action:none;position:absolute;width:100%;height:100%;inset:0;outline-offset:-5px;cursor:crosshair}
+.sky-post .post-instruction{font-size:clamp(14px,1.8vw,19px);text-align:center;font-weight:600;line-height:1.3;min-height:26px}
+.post-arrival{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(418px,92%);padding:36px 22px 21px;text-align:center;display:grid;justify-items:center;gap:13px;border-radius:21px;background:#fff2ce;color:#3b2f43;box-shadow:inset 0 0 0 5px #ffe7b0,inset 0 0 0 7px #d79659,0 18px 55px #27173780}
+.post-arrival .post-seal{position:absolute;top:-39px;display:grid;place-items:center;width:63px;height:63px;border-radius:50%;background:#c9453b;color:#fff3ad;border:4px double #ed9858;transform:rotate(-12deg)}
+.post-seal svg{width:34px;height:34px}
+.post-arrival p{max-width:270px;font-size:16px;line-height:1.4}
+.post-arrival button{background:#25626c;color:#fff6d4;box-shadow:0 4px #174555}
+@media(max-width:590px){
+  .sky-post{padding:10px;gap:8px}
+  .sky-post>header button,.glider-lab button.post-start{font-size:13px;gap:4px;padding:7px 9px}
+  .sky-post>header button svg{width:18px}
+  .post-score{gap:3px}
+  .post-score span{width:29px;height:29px}.post-score svg{width:18px}
+  .post-arrival h3{font-size:23px}
+}
+@media(max-height:500px){.sky-post{gap:5px;padding:6px}.post-arrival .post-seal{display:none}.post-arrival{gap:5px;padding:14px}.post-arrival p{font-size:14px}.post-arrival h3{font-size:22px}}

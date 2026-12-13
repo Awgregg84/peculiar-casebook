@@ -1,0 +1,24 @@
+{
+  "name": "peculiar-casebook",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
+    "prebuild": "node scripts/copy-docs.mjs",
+    "postbuild": "node scripts/finalize-build.mjs && node scripts/build-sw.mjs",
+    "test": "node tests/adventure-qa.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "vite": "^6.1.0"
+  }
+}

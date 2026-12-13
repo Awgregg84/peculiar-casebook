@@ -1,0 +1,25 @@
+.bell-dive{position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:auto 1fr auto;background:#0a3457;color:#fff0bd;touch-action:none;isolation:isolate;overflow:hidden;outline:none}
+.bell-dive canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1}
+.bell-dive header,.bell-dive footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 24px;background:linear-gradient(#042443eb,#05284440,transparent)}
+.bell-dive header>div:first-child{margin-right:auto;text-shadow:0 2px 7px #102c42}
+.bell-dive header small{display:block;font-weight:800;font-size:10px;letter-spacing:2px;color:#bbf5ed}
+.bell-dive header strong{display:block;font:400 clamp(21px,3vw,32px)/1.35 'Libre Baskerville',serif}
+.bell-hearts{display:flex;align-items:center;gap:8px;background:#122649cd;border-radius:27px;padding:10px 15px;border:1px solid #ffead488}
+.bell-dive button{display:flex;align-items:center;justify-content:center;gap:6px;background:#153759ed;border:1px solid #adc6cb94;color:#fff0c6;font-size:16px;font-weight:700;border-radius:14px;min-height:48px;min-width:48px;padding:8px 15px;touch-action:none}
+.bell-dive footer{background:linear-gradient(transparent,#101335cc);font-size:17px;min-height:80px;font-weight:600}
+.bell-dive footer>span{background:#0f2541dc;border:1px solid #84cacf66;padding:13px 19px;border-radius:20px;text-align:center}
+.bell-play{position:relative;cursor:crosshair}
+.bell-play button.bell-target{position:absolute;transform:translate(-50%,-50%);width:clamp(64px,11vmin,112px);height:clamp(64px,11vmin,112px);border:0;border-radius:50%;background:transparent;box-shadow:none}
+.bell-target span{position:absolute;top:calc(100% + 20px);display:flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;background:#1c284ae8;color:#ffafc9;font-size:15px}
+.bell-target span.bell-ready,.bell-dive button.bell-gold{background:#ffcd70;color:#182d4d;box-shadow:0 0 14px #ffd88169}
+.bell-target span.bell-ready{transform:scale(1.12)}
+@media(max-width:605px),(max-height:540px){
+ .bell-dive header,.bell-dive footer{padding:12px 10px;gap:8px;min-height:64px}
+ .bell-dive header small{font-size:8px;letter-spacing:.8px}
+ .bell-dive header strong{font-size:17px}
+ .bell-dive header button span{display:none}
+ .bell-dive button{padding:6px 9px;font-size:13px}
+ .bell-dive footer>span{font-size:13px;padding:9px}
+ .bell-hearts{gap:5px;padding:7px}.bell-hearts svg{width:17px}
+ .bell-target span{top:100%;font-size:12px}
+}

@@ -1,0 +1,47 @@
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+const output='artifacts/tide/touch',checks=[],errors=[];
+try{
+ await fs.mkdir(output,{recursive:true});
+ const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,serviceWorkers:'block'});
+ page.on('pageerror',e=>errors.push(e.message));
+ const state=page.locator('.adventure');
+ const game=process.env.GAME_URL||'http://127.0.0.1:3000/sail.html';
+ await page.goto(game);
+ await page.getByRole('button',{name:'Let’s investigate'}).tap();
+ await page.getByRole('button',{name:'Turn narration off'}).tap();
+ await expect(page.locator('.pcw')).toHaveAttribute('data-renderer','webgl');
+ await page.screenshot({path:output+'/first-tap.png'});
+ // The ticket starts at this location in the 1024 x 768 wide harbor view.
+ await page.touchscreen.tap(420,500);
+ await expect(state).toHaveAttribute('data-ticket','true',{timeout:20000});
+ checks.push('A single tap on the moving paper runs, jumps and catches it.');
+ await page.getByRole('button',{name:'Give me a hint'}).tap();
+ await expect(page.locator('.adv-speech')).toContainText('barrel');
+ checks.push('The first raccoon hint uses the correct hiding place.');
+ await page.evaluate(()=>{const k='peculiar-adventure-v2-Declan';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),stage:'lighthouse',rope:true,signal:true,crossed:true,pipFound:3}))});
+ await page.reload();await expect(page.locator('.pcw')).toHaveAttribute('data-scene','lighthouse');
+ await expect.poll(async()=>Number(await page.locator('.pcw').getAttribute('data-player-x'))).toBeGreaterThan(930);
+ checks.push('The rope checkpoint puts the detective on top of the lighthouse stairs.');
+ await page.keyboard.down('ArrowRight');
+ await expect(page.locator('.pcw')).toHaveAttribute('data-nearby','mirror',{timeout:20000});await page.keyboard.up('ArrowRight');
+ await page.locator('.pcw-pick').tap();await expect(page.locator('.pcw')).toHaveAttribute('data-aiming','true');
+ await page.waitForTimeout(800);
+ await page.screenshot({path:output+'/aim-lighthouse.png'});
+ await page.getByRole('button',{name:'Pause and settings'}).tap();
+ const beam=await page.locator('.pcw').getAttribute('data-beam');
+ await page.keyboard.down('ArrowDown');await page.waitForTimeout(600);await page.keyboard.up('ArrowDown');
+ await expect(page.locator('.pcw')).toHaveAttribute('data-beam',beam);
+ checks.push('Pausing freezes the searchlight.');
+ await page.getByRole('button',{name:'Keep playing'}).tap();
+ await page.setViewportSize({width:768,height:1024});
+ await page.waitForTimeout(550);await page.screenshot({path:output+'/aim-portrait.png'});
+ await page.locator('.pcw-gleam').tap();
+ await expect(state).toHaveAttribute('data-mirror','true',{timeout:9000});
+ checks.push('The touch target moves with the camera after rotating the screen and reveals the wing.');
+ await page.screenshot({path:output+'/found-portrait.png'});
+ expect(errors).toEqual([]);
+ checks.push('No page errors.');
+ console.log(checks);
+}finally{await browser.close();await fs.writeFile(output+'/touch-checks.json',JSON.stringify({checks,errors},null,2))}

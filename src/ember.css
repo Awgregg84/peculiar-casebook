@@ -1,0 +1,20 @@
+.ember-wait{display:grid;place-items:center;background:#14253a;color:#ffe4b7;height:100dvh;font:24px Georgia,serif}
+.ember-extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+.desk-content .ember-extras button{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:flex-start;padding:19px 10px;gap:11px;min-height:117px;text-align:left;color:#fff3ce;background:radial-gradient(ellipse at 20% -5%,#386c73,#152f49);border-radius:15px;border:0;box-shadow:inset 0 0 0 1px #1237466b,0 4px #0b2038;margin:0;cursor:pointer}
+.desk-content .ember-extras .ember-wood{background:radial-gradient(ellipse at 32% 4%,#447953,#153d33)}
+.desk-content .ember-extras .ember-ink{background:radial-gradient(ellipse at 42% 5%,#7861a1,#352b53)}
+.ember-extras button:after{content:'';position:absolute;inset:5px;border-radius:11px;border:1px dashed #ffeda84d;pointer-events:none}
+.ember-extras button:hover{filter:brightness(1.13)}
+.ember-extras button span{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff15;border:1px solid #ffda867d;color:#ffdc8d}
+.ember-extras svg{width:25px;height:25px}
+.ember-extras button strong{display:block;font:400 clamp(15px,1.35vw,23px)/1.22 'Libre Baskerville',serif}
+.ember-extras button small{display:block;letter-spacing:1px;font:700 10px 'DM Sans',sans-serif;color:#ffda90;margin:0 0 6px}
+.ember-extras button em{display:block;font:400 12px/1.35 'DM Sans',sans-serif;color:#fff7e8cb;margin-top:5px}
+.adv-finale .adv-finale-actions{flex-wrap:wrap;justify-content:center}
+@media(min-width:681px) and (max-width:1150px){.desk-content .ember-extras button{flex-direction:column;text-align:center;gap:8px}.ember-extras button span{width:38px;height:38px}}
+@media(max-width:680px){.ember-extras{grid-template-columns:1fr}.desk-content .ember-extras button{min-height:89px;gap:17px;padding:14px 22px}}
+.desk-content .case-illustration{width:100%;isolation:isolate}
+.case-illustration>svg{position:absolute;inset:0;width:100%;height:100%}
+.desk-content .case-illustration :is(.case-number,.case-category){z-index:2;color:#fff5dd;opacity:1;font-size:9px;background:#0e2336d9;padding:5px 9px;border-radius:6px;letter-spacing:1px;left:11px;text-shadow:0 1px 2px #102030}
+.desk-content .case-number{top:10px}
+.desk-content .case-category{bottom:10px}

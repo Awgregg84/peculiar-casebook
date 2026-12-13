@@ -1,0 +1,78 @@
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+const base=process.env.GAME_URL||'http://127.0.0.1:3000/ember.html';
+const testCanvas=!!process.env.FALLBACK;
+const output='artifacts/ember/harbor/'+(testCanvas?'canvas':'webgl');
+await fs.mkdir(output,{recursive:true});
+const report={checks:[],errors:[]};
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+const page=await b.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1,hasTouch:true,serviceWorkers:'block'});
+page.setDefaultTimeout(22000);
+page.on('pageerror',e=>report.errors.push(e.message));
+const btn=name=>page.getByRole('button',{name,exact:true});
+const shot=name=>page.screenshot({path:output+'/'+name+'.png'});
+const world=page.locator('.pcw');
+const field=page.locator('.picnic-field');
+const stage=page.locator('.star-field');
+const task=page.locator('.twilight-layer');
+const go=page.locator('.follow-clue');
+const save='peculiar-adventure-v2-Declan';
+const progress=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),save);
+const check=msg=>{console.log(msg);report.checks.push(msg)};
+const center=async el=>{const r=await el.boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+const cdp=await page.context().newCDPSession(page);
+const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{x:p[0],y:p[1]}]:[]});
+try{
+ await page.addInitScript(testCanvas=>{
+  localStorage.setItem('peculiar-adventure-welcome-Declan','true');
+  localStorage.setItem('peculiar-adventure-settings',JSON.stringify({assist:true,voice:false,effects:false}));
+  if(testCanvas){const ctx=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes('webgl')?null:ctx.call(this,type,...args)}}
+ },testCanvas);
+ await page.goto(base);
+ await expect(world).toHaveAttribute('data-renderer',testCanvas?'canvas':'webgl',{timeout:20000});
+ const puffins=btn('Start puffin picnic');
+ await puffins.waitFor();await shot('harbor');
+ await puffins.tap();await expect(field).toBeVisible();
+ const x=await world.getAttribute('data-player-x');
+ await shot('picnic');
+ await touch('touchStart',await center(page.locator('.berry-start')));
+ await touch('touchMove',[500,100]);await touch('touchEnd');
+ await expect(page.locator('.twilight-head p')).toContainText('again',{timeout:10000});
+ check('An off-target toss allows a retry.');
+ await touch('touchStart',await center(page.locator('.berry-start')));
+ await touch('touchMove',await center(btn('Feed puffin 1')));await shot('aim');
+ await touch('touchMove',await center(btn('Feed puffin 1')));await touch('touchEnd');
+ await expect(field).toHaveAttribute('data-fed','1',{timeout:15000});
+ // Track the moving bird’s actual touch point.
+ await page.touchscreen.tap(...await center(btn('Feed puffin 2')));await expect(field).toHaveAttribute('data-fed','2',{timeout:15000});
+ await page.touchscreen.tap(...await center(btn('Feed puffin 3')));await expect(task).toHaveAttribute('data-won','true',{timeout:15000});
+ await shot('picnic-won');await expect.poll(async()=>(await progress()).puffins).toBe(true);
+ await expect(world).toHaveAttribute('data-player-x',x);check('Drag and tap feed three birds, keep the player still and save a stamp.');
+ await btn('Play again').tap();await expect(field).toHaveAttribute('data-fed','0');
+ await btn('Return to the investigation').tap();await expect(task).toHaveCount(0);
+ await go.tap();await expect(world).toHaveAttribute('data-guided','true');
+ await go.tap();await expect(world).toHaveAttribute('data-guided','false');
+ await go.tap();
+ await expect.poll(async()=>(await progress()).ticket,{timeout:35000}).toBe(true);check('Go can be stopped and resumed, then jumps the crates to catch the ticket.');
+ await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),stage:'lighthouse',signal:true,crossed:true,pipFound:3})),save);
+ await page.reload();
+ await expect(world).toHaveAttribute('data-scene','lighthouse',{timeout:15000});
+ await btn('Find the star fish').waitFor();await shot('lighthouse');
+ await btn('Find the star fish').tap();await expect(stage).toBeVisible();await shot('sky');
+ await btn('Light star 3').tap();await expect(stage).toHaveAttribute('data-stars','0');
+ await touch('touchStart',await center(btn('Light star 1')));
+ for(let n=2;n<=4;n++)await touch('touchMove',await center(btn('Light star '+n)));
+ await touch('touchEnd');await expect(stage).toHaveAttribute('data-stars','4');
+ await shot('trail');
+ await page.setViewportSize({width:390,height:844});
+ for(let n=5;n<=8;n++)await btn('Light star '+n).tap();
+ await expect(task).toHaveAttribute('data-won','true');
+ await shot('star-phone');await expect.poll(async()=>(await progress()).starfish).toBe(true);
+ check('Wrong stars are gentle. Draw the first four and tap four after rotating to receive the star fish stamp.');
+ await page.setViewportSize({width:1024,height:768});await shot('star-win');
+ await btn('Back to the light').tap();await go.tap();
+ await expect(world).toHaveAttribute('data-winding','true',{timeout:30000});
+ expect((await progress()).puffins).toBe(true);check('Go climbs to the winch and preserves the picnic stamp.');
+ expect(report.errors).toEqual([]);check('No browser errors.');
+}catch(e){report.failure=e.stack;console.log(report);await shot('failure');process.exitCode=1}
+finally{await fs.writeFile(output+'/report.json',JSON.stringify(report,null,2));await b.close()}

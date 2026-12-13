@@ -1,0 +1,13 @@
+.wing-mend{position:absolute;inset:0;z-index:70;isolation:isolate;display:flex;flex-flow:column;align-items:center;justify-content:center;overflow:hidden;gap:clamp(10px,2.4vh,26px);padding:22px 10px;color:#fff1d3;background:radial-gradient(ellipse at 50% 54%,#366268,#13273e 63%,#0e1a33);user-select:none;touch-action:none}
+.sewing-top{text-align:center;z-index:1}.sewing-top span{font-size:11px;letter-spacing:2.2px;font-weight:800;color:#ffcc78;display:flex;justify-content:center;align-items:center;gap:9px}
+.sewing-top h2{font:400 clamp(24px,4vmin,35px)/1.3 'Libre Baskerville',Georgia,serif;margin:8px 0}.sewing-top p{font-size:clamp(14px,2vmin,18px);color:#cee9ec}
+.sewing-table{display:grid;place-items:center;width:min(830px,97vw,108vh);border:6px solid #955735;border-bottom:10px solid #7c432b;box-shadow:inset 0 3px 15px #32142169,0 9px #44222a,0 18px 38px #090d2399;background:repeating-linear-gradient(178deg,#af6a3d33 0 2px,transparent 3px 11px),repeating-linear-gradient(0deg,#7c402c 0 3px,#985436 4px,#ab653b 52px,#bb7747 57px);border-radius:25px;padding:2%}
+.sewing-table svg{width:100%;overflow:visible}.sewing-bin{display:flex;justify-content:center;gap:clamp(25px,6vw,64px);margin:10px 0}
+.sewing-bin button,.patch-drag{width:clamp(72px,12vmin,108px);aspect-ratio:1;display:grid;place-items:center;touch-action:none;cursor:grab;transform:rotate(var(--tilt));background:var(--cloth);color:var(--thread);border:3px solid #1e1c32;border-radius:23%;outline:3px dashed var(--thread);outline-offset:-9px;box-shadow:0 4px #301a29,0 8px 26px #0e1a33ab}
+.sewing-bin button:focus-visible{box-shadow:0 0 0 5px #fff0ae}.sewing-bin svg{width:56%;height:56%}.sewing-bin .stitched{opacity:.55;color:#91ebc0;outline:0;background:#103a45;box-shadow:none}
+.patch-drag{pointer-events:none;position:fixed;transform:translate(-50%,-50%);border:none;box-shadow:none;z-index:5}
+.sewn{animation:sew .37s ease-out;transform-origin:0 0}.mended .fabric-wing{animation:tickWing 1.1s 0.3s ease-in-out both;transform-origin:50% 50%}
+@keyframes sew{0%{transform:scale(1.35)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes tickWing{50%{transform:translateY(-14px) rotate(-4deg) scale(1.035)}}
+@media(max-height:500px){.sewing-top span{display:none}.sewing-table{width:min(80vh,80vw);padding:1%}.sewing-top h2{font-size:20px;margin:3px}.sewing-bin button{width:54px}.sewing-bin{margin:0}}
+@media(prefers-reduced-motion:reduce){.sewn,.mended .fabric-wing{animation:none}}

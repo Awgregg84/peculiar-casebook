@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+
+# Local builds, QA output and private configuration
+artifacts/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.zip
+.DS_Store
+__pycache__/

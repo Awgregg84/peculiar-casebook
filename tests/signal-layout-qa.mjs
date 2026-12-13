@@ -1,0 +1,24 @@
+import {build} from 'esbuild';
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+const dir='/tmp/peculiar-signal-layout';
+await fs.mkdir(dir,{recursive:true});
+await build({stdin:{contents:"import React from 'react';import{createRoot}from'react-dom/client';import SignalBox from'./src/adventure/SignalBox.jsx';import './src/style.css';import './src/adventure/adventure.css';createRoot(document.getElementById('root')).render(<main className='adventure'><SignalBox /></main>);",resolveDir:process.cwd(),loader:'jsx'},bundle:true,format:'esm',outfile:dir+'/main.js',external:['/fonts/*','/*.png']});
+await fs.writeFile(dir+'/index.html','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/main.css"><div id="root"></div><script type="module" src="/main.js"></script>');
+const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');const filename=url.pathname.startsWith('/fonts/')?path.join(process.cwd(),'public',url.pathname):path.join(dir,url.pathname==='/'?'index.html':url.pathname);const data=await fs.readFile(filename);res.setHeader('Content-Type',filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':filename.endsWith('.ttf')?'font/ttf':'text/html');res.end(data)}catch{res.statusCode=404;res.end()}});await new Promise(resolve=>server.listen(3040,'127.0.0.1',resolve));
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});
+try{const page=await browser.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1,hasTouch:true});await page.goto('http://127.0.0.1:3040/');await page.locator('.signal-box').waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(700);
+const measure=()=>page.evaluate(()=>{const e=document.querySelector('.signal-box');return{width:innerWidth,dialogWidth:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll('*')].map(n=>{const r=n.getBoundingClientRect();return{class:n.className,left:r.left,right:r.right,width:r.width,scroll:n.scrollWidth,client:n.clientWidth,style:n.getAttribute('style')}}).filter(r=>r.right>innerWidth||r.left<0)}});
+await fs.mkdir('artifacts/tide/radio-layout',{recursive:true});const checks=[];const verify=async name=>{const value=await measure();console.log(name,value);expect(value.scroll).toBeLessThanOrEqual(value.dialogWidth);checks.push({name,...value});};await verify('ipad');await page.screenshot({path:'artifacts/tide/radio-layout/tablet.png'});await page.setViewportSize({width:768,height:1024});await page.waitForTimeout(600);await verify('tablet portrait');await page.screenshot({path:'artifacts/tide/radio-layout/portrait.png'});await page.setViewportSize({width:390,height:844});await verify('phone immediate');await page.waitForTimeout(700);await verify('phone settled');await fs.mkdir('artifacts/tide/radio-layout',{recursive:true});await page.screenshot({path:'artifacts/tide/radio-layout/phone.png',fullPage:true,scale:'css'});const dialog=page.locator('.signal-box');
+await page.getByRole('button',{name:'Play wave note'}).tap();
+await expect(dialog).toHaveAttribute('data-status','retry');
+await page.getByRole('button',{name:'Hear the signal again'}).tap();
+await expect(dialog).toHaveAttribute('data-status','listening');
+await expect(dialog).toHaveAttribute('data-status','ready',{timeout:6000});
+for(const name of ['moon','star','wave'])await page.getByRole('button',{name:'Play '+name+' note'}).tap();
+await expect(dialog).toHaveAttribute('data-status','success');
+checks.push({name:'Wrong note, replay and touch solution after rotation',success:true});
+await fs.writeFile('artifacts/tide/radio-layout/report.json',JSON.stringify(checks,null,2));
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
