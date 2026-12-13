@@ -1,0 +1,6 @@
+.dialog .offline-status{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:8px;background:#fae7cc;color:#72421f;font-size:15px;line-height:1.45}
+.dialog .offline-status[data-state=ready]{background:#dfebde;color:#225049}
+.dialog .offline-status[data-state=checking]{background:#e3ebec;color:#314c5c}
+.dialog .offline-status svg{flex:none}
+.dialog .offline-status strong{font-size:16px;display:block;margin-bottom:3px}
+.dialog .offline-status button{display:block;min-height:44px;margin-top:12px}

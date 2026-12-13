@@ -2,7 +2,11 @@
 
 A family mystery adventure for iPad. This source contains personalized detective names. Keep the repository private and protect access to any live deployment. Player saves and drawings stay on each device.
 
-## Version 0.6.0 · Bramble Bay and beyond
+**[Set up hosting and install on both iPads](docs/IPAD_SETUP.md)**
+
+## Version 0.6.1 · Family installation
+
+This edition includes the 0.6.0 adventure, a server-side family code, an installation QR code and a download check in settings. The source tag `v0.6.0` records the game before hosting support was added. The new version keeps its save keys.
 
 The home page has separate saves for each detective. Use the three colored cards below the airship to open the forest, the drawing workshop and the island.
 
@@ -37,37 +41,32 @@ The campaign document describes longer investigations and contains spoilers.
 
 ## Develop
 
-Node 22+ recommended.
+Use Node 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-## Production build
+## Verify a release
 
 ```sh
-npm run build
-npm run preview
+npm run check:release
+npm run test:install
 ```
 
-The build includes locally hosted fonts, art, icons and a generated service worker. Serve `dist/` over HTTPS for installation on iPad. The Vite development server does not enable offline caching.
+The first command runs the access-control and QR tests, builds the game, checks the manifest and offline asset list, and performs a Wrangler dry run. The second uses a temporary local code and local HTTPS to test sign-in and offline play in Chromium. It needs OpenSSL and Chromium. Set `CHROMIUM_PATH` to a compatible browser or run `npx playwright install chromium`. Test screenshots and reports are ignored by Git.
 
-## iPad installation
-
-Use a stable HTTPS address with separate access controls. This game has no built-in sign-in or family code. Repository privacy alone does not limit access to a published site.
-
-1. Open the hosted game in Safari.
-2. Share → Add to Home Screen → Add.
-3. Launch online and let the initial assets finish downloading before going offline.
-
-Progress stays on that iPad. There is no cross-device sync. Clearing website data removes local saves. Device text-to-speech may require installed voices and is optional. Every clue is readable. Actual iPad Safari and Home Screen testing is still needed before a family release.
+`npm run build` and `npm run preview` are for local game development. They omit the Worker gate. For protected hosting, follow [the one-time Cloudflare instructions](docs/IPAD_SETUP.md). The repository includes the Worker configuration and build command. Production deployment starts when the hosting account is connected. A missing secret blocks game downloads.
 
 ## Original inspiration
 
 D. B. Cooper contributes the investigative shape of an unexplained passenger disappearance and evidence-based competing theories. Minecraft mystery videos contribute unexplained places, repeating paths, hidden signals and discoveries that invite experiments. The setting, characters and detective adventure are original.
 
 ## Structure
+
+- `worker/` contains the family access check, sign-in page and QR guide
+- `wrangler.jsonc` sends all asset requests through the Worker
 
 - `src/App.jsx`: casebook, chapter previews, detective selection, guide and settings
 - `src/Adventure.jsx`: active adventure, picture journal, saves, narration and stage progression

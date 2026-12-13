@@ -2,18 +2,40 @@
 const CACHE = 'peculiar-casebook-__BUILD_ID__';
 const FILES = __PRECACHE_FILES__;
 const BASE = new URL('./', self.location.href);
-const urls = FILES.map(file => new URL(file, BASE).href);
+const absolute = file => new URL(file, BASE).href;
+const urls = FILES.map(absolute);
 const allowed = new Set(urls);
-const INDEX = new URL('index.html', BASE).href;
+const shell = new Set(__SHELL_ROUTES__.map(absolute));
+const entry = __ENTRY_SCRIPT__;
+const INDEX = absolute('index.html');
+
+// Fetch the authenticated home page once. The build identifies identical entry
+// pages, which some hosts redirect to extensionless URLs.
+async function download(cache, missing) {
+  const options = { cache: 'reload', credentials: 'same-origin', redirect: 'error' };
+  const html = missing.filter(url => shell.has(url));
+  if (html.length) {
+    const response = await fetch(BASE.href, options);
+    if (response.status !== 200 || !(await response.clone().text()).includes('src="' + entry + '"')) {
+      throw new Error('Game page unavailable');
+    }
+    await Promise.all(html.map(url => cache.put(url, response.clone())));
+  }
+  await Promise.all(missing.filter(url => !shell.has(url)).map(async url => {
+    const response = await fetch(url, options);
+    const type = response.headers.get('Content-Type') || '';
+    // A sign-in form must never take the place of a script, font or image.
+    if (response.status !== 200 || (/text\/html/i.test(type) && !url.endsWith('.html'))) {
+      throw new Error('Offline download failed');
+    }
+    await cache.put(url, response);
+  }));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Never preserve a login page or a redirected response as a game asset.
-    await Promise.all(urls.map(async url => {
-      const response = await fetch(url, { cache: 'reload', credentials: 'same-origin', redirect: 'error' });
-      if (!response.ok || response.type === 'opaque' || response.redirected) throw new Error('Offline download failed');
-      await cache.put(url, response);
-    }));
+    await download(cache, urls);
     await self.skipWaiting();
   })());
 });
@@ -25,30 +47,41 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+self.addEventListener('message', event => {
+  if (event.data !== 'casebook-status' || !event.ports[0]) return;
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(CACHE);
+      const stored = new Set((await cache.keys()).map(request => request.url));
+      const missing = urls.filter(url => !stored.has(url));
+      if (missing.length) await download(cache, missing);
+      event.ports[0].postMessage({ready:true});
+    } catch {
+      event.ports[0].postMessage({ready:false});
+    }
+  })());
+});
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== BASE.origin) return;
-  const isHome = request.mode === 'navigate' && (url.pathname === BASE.pathname || url.href.split('?')[0] === INDEX);
   const key = new URL(url.pathname, BASE.origin).href;
-  if (!isHome && (!allowed.has(key) || url.search)) return;
+  if (!allowed.has(key) || (url.search && !shell.has(key))) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    // Versioned app files and the matching HTML stay together until a new worker is installed.
-    const cached = await cache.match(isHome ? INDEX : key);
+    const cached = await cache.match(key);
     if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response.ok && !response.redirected && response.type !== 'opaque' && new URL(response.url).origin === BASE.origin) {
-        await cache.put(isHome ? INDEX : key, response.clone());
-      }
-      return response;
-    } catch (error) {
-      if (isHome) {
-        const fallback = await cache.match(INDEX);
-        if (fallback) return fallback;
-      }
-      return new Response('This part of the casebook has not downloaded yet. Open the game online once.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    if (shell.has(key)) {
+      const alternate = await cache.match(INDEX) || await cache.match(BASE.href);
+      if (alternate) return alternate;
     }
+    try {
+      await download(cache, [key]);
+      const restored = await cache.match(key);
+      if (restored) return restored;
+    } catch {
+      // The network may now require a new family code. Show it without caching it.
+    }
+    return fetch(request).catch(() => new Response('Connect to Wi-Fi and open Casebook again.', {status:503}));
   })());
 });
